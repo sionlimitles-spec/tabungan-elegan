@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabungan Elegan, kelola tiga kantong tabungan</title>
+  <meta name="description" content="Dasbor tabungan pribadi dengan tiga kantong, progres target, dan pencatatan setoran yang tersimpan di perangkat Anda.">
+  <meta name="theme-color" content="#E6E9EF">
+  <link rel="icon" href="data:,">
+
+  <!--
+    Tabungan Elegan
+    Arah: neomorphism monokromatik yang tenang untuk tabungan pribadi.
+    Dials: ENERGY 2 / RHYTHM 2 / MOTION 1.
+
+    Warna: permukaan #E6E9EF dan tinta #2D3748 (9.86:1) menjaga keterbacaan.
+    Aksen hijau pinus #0B5D52 (7.77:1 dengan putih) menandai aksi dan progres,
+    bukan biru bawaan. Palet inti: netral terang, tinta, satu aksen.
+
+    Bayangan ganda dipakai untuk menandai elevasi kartu dan kedalaman input,
+    sesuai bahasa neomorphism yang diminta. FAB sengaja solid dan kontras tinggi
+    agar tetap menjadi titik fokus di antara permukaan yang lembut.
+
+    Tipografi: Fraunces memberi nada elegan pada judul dan angka besar.
+    Plus Jakarta Sans dipakai untuk antarmuka karena bentuknya humanis dan
+    angka rupiah tetap jelas dengan tabular-nums.
+  -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#E6E9EF',
+            ink: '#2D3748',
+            'ink-soft': '#4A5568',
+            'ink-muted': '#556070',
+            accent: { DEFAULT: '#0B5D52', strong: '#084A41' },
+            danger: '#B3261E'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --surface: #E6E9EF;
+      --ink: #2D3748;
+      --ink-soft: #4A5568;
+      --ink-muted: #556070;
+      --accent: #0B5D52;
+      --accent-strong: #084A41;
+      --danger: #B3261E;
+      --line: rgba(0, 0, 0, 0.05);
+      --track: #C6CDD9;
+      --shadow-light: rgba(255, 255, 255, 0.9);
+      --shadow-dark: rgba(163, 177, 198, 0.55);
+      --radius-card: 1.5rem;
+      --radius-control: 0.875rem;
+    }
+
+    * { -webkit-tap-highlight-color: transparent; }
+
+    html { background: var(--surface); }
+
+    body {
+      background: var(--surface);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      min-height: 100dvh;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [x-cloak] { display: none !important; }
+    [hidden] { display: none !important; }
+
+    .app-shell {
+      padding-top: calc(1.75rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Permukaan timbul: cahaya dari kiri atas, bayangan ke kanan bawah. */
+    .neo-raised {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow:
+        -8px -8px 20px var(--shadow-light),
+        9px 9px 22px var(--shadow-dark);
+    }
+
+    .neo-raised-sm {
+      background: var(--surface);
+      border-radius: var(--radius-control);
+      box-shadow:
+        -4px -4px 10px var(--shadow-light),
+        4px 4px 10px var(--shadow-dark);
+    }
+
+    /* Permukaan cekung: dipakai untuk input dan area yang bisa diisi. */
+    .neo-inset {
+      background: var(--surface);
+      border-radius: var(--radius-control);
+      box-shadow:
+        inset 4px 4px 9px rgba(163, 177, 198, 0.55),
+        inset -4px -4px 9px rgba(255, 255, 255, 0.9);
+    }
+
+    .neo-line { border: 1px solid var(--line); }
+
+    .btn-neo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.625rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow:
+        -4px -4px 10px var(--shadow-light),
+        4px 4px 10px var(--shadow-dark);
+      transition: box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+
+    .btn-neo:hover { background: #E9ECF2; }
+
+    .btn-neo:active {
+      box-shadow:
+        inset 3px 3px 7px rgba(163, 177, 198, 0.55),
+        inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      padding: 0.75rem 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(11, 93, 82, 0.28);
+      transition: background-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .btn-accent:hover { background: var(--accent-strong); }
+    .btn-accent:active { box-shadow: 0 4px 12px rgba(11, 93, 82, 0.3); }
+
+    .btn-quiet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: transparent;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .btn-quiet:hover { background: rgba(11, 93, 82, 0.07); }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .btn-danger:hover { background: rgba(179, 38, 30, 0.07); }
+
+    .field {
+      border: 1px solid var(--line);
+      transition: box-shadow 150ms ease;
+    }
+
+    .field:focus-within,
+    .field:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .field[data-invalid="true"] {
+      outline: 2px solid var(--danger);
+      outline-offset: 2px;
+    }
+
+    .error-summary:focus {
+      outline: 3px solid var(--danger);
+      outline-offset: 3px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .field input::placeholder { color: var(--ink-muted); opacity: 1; }
+
+    .field select { appearance: none; cursor: pointer; }
+
+    .field select option { color: var(--ink); background: #FFFFFF; }
+
+    .fab {
+      position: fixed;
+      right: 1.25rem;
+      bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-height: 56px;
+      padding: 0.875rem 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(11, 93, 82, 0.32);
+      transition: background-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .fab:hover { background: var(--accent-strong); }
+    .fab:active { box-shadow: 0 6px 16px rgba(11, 93, 82, 0.34); }
+
+    @media (min-width: 640px) {
+      .fab {
+        right: 2rem;
+        bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    .neo-dialog {
+      width: min(92vw, 30rem);
+      max-height: min(90dvh, 46rem);
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow:
+        -10px -10px 26px rgba(255, 255, 255, 0.75),
+        16px 16px 40px rgba(45, 55, 72, 0.22);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .neo-dialog[open] { animation: dialog-in 180ms ease-out; }
+
+    .neo-dialog::backdrop {
+      background: rgba(45, 55, 72, 0.46);
+      animation: backdrop-in 180ms ease-out;
+    }
+
+    body:has(dialog[open]) { overflow: hidden; }
+
+    @keyframes dialog-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .ring-track { stroke: var(--track); }
+    .ring-fill {
+      stroke: var(--accent);
+      transition: stroke-dashoffset 400ms ease-out;
+    }
+
+    .progress-fill {
+      background: var(--accent);
+      transition: width 400ms ease-out;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -5rem;
+      left: 1rem;
+      z-index: 60;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 600;
+      transition: top 150ms ease;
+    }
+
+    .skip-link:focus { top: 1rem; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 0.25rem;
+    }
+
+    .btn-accent:focus-visible,
+    .fab:focus-visible,
+    .skip-link:focus-visible {
+      outline-color: var(--ink);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .toast-enter { transition: opacity 180ms ease, transform 180ms ease; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased" x-data="savingsApp()" x-init="init()">
+  <a href="#ringkasan" class="skip-link">Lewati ke ringkasan</a>
+
+  <noscript>
+    <div class="mx-auto max-w-5xl px-5 pt-5 sm:px-8">
+      <div class="neo-inset neo-line rounded-2xl p-4 text-sm text-ink-soft">
+        Tabungan Elegan membutuhkan JavaScript untuk menghitung saldo dan menyimpan setoran. Aktifkan JavaScript, lalu muat ulang halaman ini.
+      </div>
+    </div>
+  </noscript>
+
+  <!-- Keadaan memuat awal: terlihat sampai Alpine selesai membaca data lokal. -->
+  <div id="loading-shell" x-show="!ready" class="app-shell mx-auto max-w-5xl px-5 sm:px-8" aria-busy="true">
+    <p class="sr-only">Memuat data tabungan</p>
+    <div class="flex items-center justify-between">
+      <div class="space-y-2">
+        <div class="pulse-soft h-8 w-52 rounded-lg bg-[#D8DDE6]"></div>
+        <div class="pulse-soft h-4 w-64 rounded bg-[#DEE2E9]"></div>
+      </div>
+      <div class="pulse-soft hidden h-4 w-32 rounded bg-[#DEE2E9] sm:block"></div>
+    </div>
+    <div class="neo-raised mt-9 h-56 p-7">
+      <div class="pulse-soft h-4 w-28 rounded bg-[#D8DDE6]"></div>
+      <div class="pulse-soft mt-4 h-12 w-64 max-w-full rounded-lg bg-[#D8DDE6]"></div>
+      <div class="pulse-soft mt-6 h-3 w-full rounded-full bg-[#DEE2E9]"></div>
+    </div>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="neo-raised h-72 p-6" aria-hidden="true">
+        <div class="pulse-soft h-5 w-28 rounded bg-[#D8DDE6]"></div>
+        <div class="pulse-soft mx-auto mt-8 h-28 w-28 rounded-full bg-[#DEE2E9]"></div>
+        <div class="pulse-soft mx-auto mt-7 h-6 w-36 rounded bg-[#D8DDE6]"></div>
+      </div>
+      <div class="neo-raised hidden h-72 p-6 sm:block" aria-hidden="true">
+        <div class="pulse-soft h-5 w-24 rounded bg-[#D8DDE6]"></div>
+        <div class="pulse-soft mx-auto mt-8 h-28 w-28 rounded-full bg-[#DEE2E9]"></div>
+        <div class="pulse-soft mx-auto mt-7 h-6 w-32 rounded bg-[#D8DDE6]"></div>
+      </div>
+      <div class="neo-raised hidden h-72 p-6 lg:block" aria-hidden="true">
+        <div class="pulse-soft h-5 w-20 rounded bg-[#D8DDE6]"></div>
+        <div class="pulse-soft mx-auto mt-8 h-28 w-28 rounded-full bg-[#DEE2E9]"></div>
+        <div class="pulse-soft mx-auto mt-7 h-6 w-28 rounded bg-[#D8DDE6]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keadaan galat boot: muncul jika Alpine.js gagal dimuat. -->
+  <div id="boot-error" hidden class="app-shell mx-auto flex max-w-5xl px-5 sm:px-8">
+    <div class="neo-raised w-full p-7 sm:p-9" role="alert">
+      <h2 class="font-display text-2xl font-semibold">Aplikasi gagal dimuat</h2>
+      <p class="mt-2 max-w-prose text-ink-soft">
+        Skrip antarmuka tidak merespons. Periksa koneksi internet, karena Tailwind dan Alpine dimuat dari CDN, lalu muat ulang halaman.
+      </p>
+      <button type="button" class="btn-accent mt-6" onclick="location.reload()">
+        Muat ulang halaman
+      </button>
+    </div>
+  </div>
+
+  <div x-show="ready" x-cloak class="app-shell mx-auto max-w-5xl px-5 sm:px-8">
+    <header class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Tabungan Elegan</h1>
+        <p class="mt-1.5 max-w-md text-sm text-ink-soft sm:text-base">Tiga kantong, satu tujuan. Catat setoran dan lihat progresnya.</p>
+      </div>
+      <p class="hidden text-sm text-ink-muted sm:block" x-text="todayLabel"></p>
+    </header>
+
+    <div class="mt-5 space-y-3" x-show="loadError || storageError || isSample">
+      <div x-show="loadError" class="neo-inset neo-line rounded-2xl p-4 text-sm text-danger" role="alert">
+        Data tersimpan tidak bisa dibaca. Halaman ini menampilkan data contoh agar tetap bisa dipakai.
+      </div>
+      <div x-show="storageError" class="neo-inset neo-line rounded-2xl p-4 text-sm text-danger" role="alert">
+        Perubahan tidak bisa disimpan di perangkat ini. Saldo tetap bisa diubah, tetapi akan hilang saat halaman ditutup.
+      </div>
+      <div x-show="isSample" class="neo-inset neo-line flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm text-ink-soft">
+        <p>Saldo awal di halaman ini adalah data contoh. Setoran baru Anda tersimpan di perangkat ini.</p>
+        <button type="button" class="btn-quiet" @click="clearAll()">Mulai dari nol</button>
+      </div>
+    </div>
+
+    <main id="ringkasan" class="mt-8">
+      <section class="neo-raised p-6 sm:p-8" aria-labelledby="total-title">
+        <div class="grid gap-8 md:grid-cols-[1.5fr_1fr] md:items-end">
+          <div>
+            <h2 id="total-title" class="text-sm font-semibold text-ink-soft">Total Tabungan</h2>
+            <p class="mt-2 font-display text-3xl font-semibold leading-none tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-6xl" x-text="rupiah(totalBalance())"></p>
+            <p class="mt-3 text-sm text-ink-muted" x-show="totalBalance() === 0">
+              Belum ada saldo. Tambah setoran pertama untuk mulai mengisi kantong.
+            </p>
+            <div class="mt-6">
+              <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                <span class="font-semibold text-ink" x-text="overallPct() + '% dari target gabungan'"></span>
+                <span class="tabular text-ink-muted" x-text="rupiah(totalBalance()) + ' dari ' + rupiah(totalTarget())"></span>
+              </div>
+              <div class="neo-inset neo-line h-3 overflow-hidden rounded-full"
+                   role="progressbar"
+                   aria-label="Progres total tabungan"
+                   aria-valuemin="0"
+                   aria-valuemax="100"
+                   :aria-valuenow="overallPct()"
+                   :aria-valuetext="overallPct() + ' persen dari target gabungan'">
+                <div class="progress-fill h-full rounded-full" :style="'width:' + overallPct() + '%'"></div>
+              </div>
+            </div>
+          </div>
+
+          <dl class="grid grid-cols-2 gap-3 md:grid-cols-1">
+            <div class="neo-inset neo-line rounded-2xl px-4 py-3">
+              <dt class="text-xs font-medium text-ink-muted">Kantong aktif</dt>
+              <dd class="mt-1 text-lg font-semibold tabular text-ink" x-text="pockets.length"></dd>
+            </div>
+            <div class="neo-inset neo-line rounded-2xl px-4 py-3">
+              <dt class="text-xs font-medium text-ink-muted">Setoran terakhir</dt>
+              <dd class="mt-1 text-lg font-semibold text-ink" x-text="lastDepositLabel()"></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="mt-10" aria-labelledby="pockets-title">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="pockets-title" class="font-display text-2xl font-semibold tracking-tight text-ink">Kantong</h2>
+          <p class="text-sm text-ink-muted">Progres dihitung dari target masing-masing.</p>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <template x-for="pocket in pockets" :key="pocket.id">
+            <article class="neo-raised flex flex-col p-6">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-3">
+                  <span class="neo-raised-sm flex h-11 w-11 shrink-0 items-center justify-center text-accent" aria-hidden="true">
+                    <template x-if="pocket.id === 'darurat'">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a9 9 0 0 0-9 9h6a3 3 0 0 1 6 0h6a9 9 0 0 0-9-9Z"></path>
+                        <path d="M12 12v6a2 2 0 0 0 4 0"></path>
+                      </svg>
+                    </template>
+                    <template x-if="pocket.id === 'liburan'">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 11.5 21 3l-6 18-4.5-7.5L3 11.5Z"></path>
+                        <path d="m10.5 13.5 3-3"></path>
+                      </svg>
+                    </template>
+                    <template x-if="pocket.id === 'gadget'">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect>
+                        <path d="M11 18.5h2"></path>
+                      </svg>
+                    </template>
+                  </span>
+                  <h3 class="truncate text-base font-semibold text-ink" x-text="pocket.name"></h3>
+                </div>
+                <button type="button" class="btn-quiet btn-icon shrink-0" @click="openModal(pocket.id)" :aria-label="'Tambah setoran ke ' + pocket.name" :title="'Tambah setoran ke ' + pocket.name">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="mt-6 flex flex-col items-center">
+                <div class="relative h-32 w-32"
+                     role="img"
+                     :aria-label="pocket.name + ': ' + pct(pocket) + ' persen dari target ' + rupiah(pocket.target)">
+                  <svg class="h-full w-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="ring-track" cx="60" cy="60" r="50" fill="none" stroke-width="9"></circle>
+                    <circle class="ring-fill" cx="60" cy="60" r="50" fill="none" stroke-width="9"
+                            stroke-linecap="round"
+                            stroke-dasharray="314.159"
+                            :stroke-dashoffset="ringOffset(pocket)"></circle>
+                  </svg>
+                  <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span class="font-display text-3xl font-semibold leading-none text-ink" x-text="pct(pocket) + '%'"></span>
+                    <span class="mt-1 text-[11px] font-medium text-ink-muted">dari target</span>
+                  </div>
+                </div>
+
+                <p class="mt-3 text-xs font-medium text-ink-muted">Saldo</p>
+                <p class="mt-1 text-center text-2xl font-semibold tabular tracking-tight text-ink" x-text="rupiah(pocket.balance)"></p>
+                <p class="mt-1 text-center text-xs text-ink-muted" x-text="'Target ' + rupiah(pocket.target)"></p>
+                <p class="mt-2 text-center text-xs font-medium text-ink-muted" x-show="pocket.balance === 0">Belum ada setoran</p>
+                <p class="mt-2 text-center text-xs font-medium text-accent" x-show="pocket.balance >= pocket.target && pocket.target > 0">Target tercapai</p>
+              </div>
+            </article>
+          </template>
+        </div>
+      </section>
+
+      <section class="mt-10" aria-labelledby="activity-title">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="activity-title" class="font-display text-2xl font-semibold tracking-tight text-ink">Aktivitas terakhir</h2>
+          <p class="text-sm text-ink-muted">Tiga setoran terbaru.</p>
+        </div>
+
+        <div class="neo-raised overflow-hidden">
+          <ul class="divide-y divide-ink/10" x-show="recentTx().length > 0">
+            <template x-for="item in recentTx()" :key="item.id">
+              <li class="flex items-center gap-4 px-5 py-4 sm:px-6">
+                <span class="neo-raised-sm flex h-10 w-10 shrink-0 items-center justify-center text-accent" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 7 7 17"></path>
+                    <path d="M17 17H7V7"></path>
+                  </svg>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-ink" x-text="item.note"></p>
+                  <p class="mt-0.5 text-xs text-ink-muted" x-text="pocketName(item.pocketId) + ' · ' + dateLabel(item.at)"></p>
+                </div>
+                <p class="shrink-0 text-sm font-semibold tabular text-accent" x-text="'+ ' + rupiah(item.amount)"></p>
+              </li>
+            </template>
+          </ul>
+
+          <div class="px-5 py-8 text-center sm:px-6" x-show="recentTx().length === 0">
+            <p class="text-sm font-semibold text-ink">Belum ada transaksi</p>
+            <p class="mx-auto mt-1 max-w-sm text-sm text-ink-muted">Setoran pertama Anda akan muncul di sini setelah disimpan.</p>
+            <button type="button" class="btn-neo mt-4" @click="openModal()">Tambah setoran pertama</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-10 flex flex-col gap-3 border-t border-ink/10 pt-5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>Data disimpan hanya di perangkat ini. Tidak ada akun dan tidak ada server.</p>
+      <button type="button" class="btn-danger self-start sm:self-auto" @click="clearAll()">Kosongkan data</button>
+    </footer>
+  </div>
+
+  <!-- Tombol aksi utama: solid dan kontras tinggi, sengaja keluar dari bahasa neomorphism. -->
+  <button type="button" class="fab" @click="openModal()" aria-haspopup="dialog" aria-controls="tx-dialog" x-show="ready" x-cloak>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14"></path>
+    </svg>
+    Tambah Transaksi
+  </button>
+
+  <!-- Pengumuman untuk pembaca layar, terpisah dari toast visual. -->
+  <div class="sr-only" aria-live="polite" aria-atomic="true" x-text="toast"></div>
+
+  <div class="toast-enter fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] left-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 sm:bottom-8"
+       x-show="toast"
+       x-transition:enter="transition ease-out duration-150"
+       x-transition:enter-start="opacity-0 -translate-y-2"
+       x-transition:enter-end="opacity-100 translate-y-0"
+       x-transition:leave="transition ease-in duration-100"
+       x-transition:leave-start="opacity-100"
+       x-transition:leave-end="opacity-0"
+       x-cloak>
+    <div class="neo-raised flex items-start gap-3 border border-ink/10 p-4">
+      <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-white" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m5 12 5 5L20 7"></path>
+        </svg>
+      </span>
+      <p class="min-w-0 flex-1 text-sm font-medium text-ink" x-text="toast" aria-hidden="true"></p>
+      <button type="button" class="-m-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-ink/5" @click="hideToast()" aria-label="Tutup notifikasi">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <dialog id="tx-dialog" class="neo-dialog" x-ref="txDialog" aria-labelledby="tx-title" aria-describedby="tx-desc" @close="onDialogClose()" @click.self="closeModal()" @keydown.tab="trapFocus($event)">
+    <form class="p-6 sm:p-7" @submit.prevent="submit()" novalidate>
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="tx-title" class="font-display text-2xl font-semibold tracking-tight text-ink">Tambah Transaksi</h2>
+          <p id="tx-desc" class="mt-1 text-sm text-ink-soft">Catat setoran baru ke salah satu kantong.</p>
+        </div>
+        <button type="button" class="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-transparent text-ink-muted hover:bg-ink/5" @click="closeModal()" aria-label="Tutup dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div x-show="errorEntries().length > 0" x-ref="errorSummary" tabindex="-1" role="alert" class="error-summary neo-inset neo-line mt-5 rounded-2xl p-4">
+        <h3 class="text-sm font-semibold text-danger">Periksa isian berikut</h3>
+        <ul class="mt-2 space-y-1 text-sm">
+          <template x-for="entry in errorEntries()" :key="entry.field">
+            <li>
+              <a :href="'#' + entry.field" class="font-medium text-danger underline underline-offset-2" @click.prevent="focusField(entry.field)" x-text="entry.message"></a>
+            </li>
+          </template>
+        </ul>
+      </div>
+
+      <div class="mt-5 space-y-5">
+        <div>
+          <label for="tx-amount" class="mb-1.5 block text-sm font-semibold text-ink">Jumlah</label>
+          <div class="field neo-inset flex h-12 items-center gap-2 px-3.5" :data-invalid="errors.amount ? 'true' : 'false'">
+            <span class="text-sm font-semibold text-ink-muted">Rp</span>
+            <input id="tx-amount" x-ref="amountInput" type="text" inputmode="numeric" autocomplete="off"
+                   :value="form.amountDisplay" @input="setAmount($event.target.value)"
+                   :aria-invalid="errors.amount ? 'true' : 'false'"
+                   :aria-describedby="errors.amount ? 'amount-hint amount-error' : 'amount-hint'"
+                   placeholder="0" maxlength="16">
+          </div>
+          <p id="amount-hint" class="mt-1.5 text-xs text-ink-muted">Tulis angka saja, pemisah ribuan ditambahkan otomatis.</p>
+          <p id="amount-error" class="mt-1.5 text-xs font-medium text-danger" x-show="errors.amount" x-text="errors.amount"></p>
+        </div>
+
+        <div>
+          <label for="tx-note" class="mb-1.5 block text-sm font-semibold text-ink">Keterangan <span class="font-normal text-ink-muted">(opsional)</span></label>
+          <div class="field neo-inset flex h-12 items-center px-3.5">
+            <input id="tx-note" type="text" x-model="form.note" maxlength="80" autocomplete="off"
+                   placeholder="Mis. gaji bulan ini"
+                   :aria-describedby="errors.note ? 'note-hint note-error' : 'note-hint'">
+          </div>
+          <p id="note-hint" class="mt-1.5 text-xs text-ink-muted">Maksimal 80 karakter.</p>
+          <p id="note-error" class="mt-1.5 text-xs font-medium text-danger" x-show="errors.note" x-text="errors.note"></p>
+        </div>
+
+        <div>
+          <label for="tx-pocket" class="mb-1.5 block text-sm font-semibold text-ink">Kantong</label>
+          <div class="field neo-inset relative flex h-12 items-center px-3.5" :data-invalid="errors.pocketId ? 'true' : 'false'">
+            <select id="tx-pocket" x-model="form.pocketId" @change="errors.pocketId = ''"
+                    :aria-invalid="errors.pocketId ? 'true' : 'false'"
+                    :aria-describedby="errors.pocketId ? 'pocket-error' : null">
+              <template x-for="pocket in pockets" :key="pocket.id">
+                <option :value="pocket.id" x-text="pocket.name"></option>
+              </template>
+            </select>
+            <svg class="pointer-events-none absolute right-3.5 h-4 w-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+          <p id="pocket-error" class="mt-1.5 text-xs font-medium text-danger" x-show="errors.pocketId" x-text="errors.pocketId"></p>
+        </div>
+      </div>
+
+      <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button type="button" class="btn-neo w-full sm:w-auto" @click="closeModal()">Batal</button>
+        <button type="submit" class="btn-accent w-full sm:w-auto">Simpan setoran</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = 'tabungan-elegan:v1';
+    const POCKET_IDS = ['darurat', 'liburan', 'gadget'];
+
+    const SAMPLE_POCKETS = [
+      { id: 'darurat', name: 'Dana Darurat', target: 20000000, balance: 12400000 },
+      { id: 'liburan', name: 'Liburan', target: 8000000, balance: 3200000 },
+      { id: 'gadget', name: 'Gadget', target: 5000000, balance: 4100000 }
+    ];
+
+    function daysAgo(days) {
+      const date = new Date();
+      date.setDate(date.getDate() - days);
+      date.setHours(10, 0, 0, 0);
+      return date.toISOString();
+    }
+
+    function sampleTransactions() {
+      return [
+        { id: 'contoh-1', pocketId: 'darurat', amount: 2500000, note: 'Gaji bulan ini', at: daysAgo(3) },
+        { id: 'contoh-2', pocketId: 'liburan', amount: 750000, note: 'Sisa anggaran jalan', at: daysAgo(7) },
+        { id: 'contoh-3', pocketId: 'gadget', amount: 1200000, note: 'Bonus proyek', at: daysAgo(14) }
+      ];
+    }
+
+    function savingsApp() {
+      return {
+        ready: false,
+        loadError: false,
+        storageError: false,
+        isSample: true,
+        pockets: [],
+        tx: [],
+        todayLabel: '',
+        toast: '',
+        toastTimer: null,
+        form: { amountRaw: '', amountDisplay: '', note: '', pocketId: 'darurat' },
+        errors: { amount: '', note: '', pocketId: '' },
+
+        init() {
+          const bootError = document.getElementById('boot-error');
+          if (bootError) bootError.hidden = true;
+
+          this.todayLabel = new Intl.DateTimeFormat('id-ID', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+          }).format(new Date());
+
+          this.load();
+          this.$nextTick(() => { this.ready = true; });
+        },
+
+        load() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+              this.useSample();
+              return;
+            }
+
+            const saved = JSON.parse(raw);
+            if (!this.isValid(saved)) throw new Error('Data tidak valid');
+
+            this.pockets = POCKET_IDS.map((id) => {
+              const pocket = saved.pockets.find((item) => item.id === id);
+              return {
+                id,
+                name: pocket.name,
+                target: Math.max(0, Math.round(Number(pocket.target))),
+                balance: Math.max(0, Math.round(Number(pocket.balance)))
+              };
+            });
+            this.tx = Array.isArray(saved.tx)
+              ? saved.tx.filter((item) => item && POCKET_IDS.includes(item.pocketId)).slice(0, 30)
+              : [];
+            this.isSample = Boolean(saved.sample);
+          } catch (error) {
+            this.loadError = true;
+            this.useSample();
+          }
+        },
+
+        isValid(saved) {
+          return Boolean(
+            saved &&
+            Array.isArray(saved.pockets) &&
+            POCKET_IDS.every((id) => {
+              const pocket = saved.pockets.find((item) => item.id === id);
+              return pocket && Number.isFinite(Number(pocket.target)) && Number.isFinite(Number(pocket.balance));
+            })
+          );
+        },
+
+        useSample() {
+          this.pockets = SAMPLE_POCKETS.map((pocket) => ({ ...pocket }));
+          this.tx = sampleTransactions();
+          this.isSample = true;
+        },
+
+        persist() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              v: 1,
+              sample: this.isSample,
+              pockets: this.pockets,
+              tx: this.tx.slice(0, 30)
+            }));
+            this.storageError = false;
+          } catch (error) {
+            this.storageError = true;
+          }
+        },
+
+        rupiah(value) {
+          return new Intl.NumberFormat('id-ID', {
+            style: 'currency', currency: 'IDR', maximumFractionDigits: 0
+          }).format(Number(value) || 0);
+        },
+
+        totalBalance() {
+          return this.pockets.reduce((sum, pocket) => sum + pocket.balance, 0);
+        },
+
+        totalTarget() {
+          return this.pockets.reduce((sum, pocket) => sum + pocket.target, 0);
+        },
+
+        overallPct() {
+          const target = this.totalTarget();
+          if (!target) return 0;
+          return Math.min(100, Math.round((this.totalBalance() / target) * 100));
+        },
+
+        pct(pocket) {
+          if (!pocket.target) return 0;
+          return Math.min(100, Math.round((pocket.balance / pocket.target) * 100));
+        },
+
+        ringOffset(pocket) {
+          const circumference = 2 * Math.PI * 50;
+          return circumference - (this.pct(pocket) / 100) * circumference;
+        },
+
+        pocketName(id) {
+          const pocket = this.pockets.find((item) => item.id === id);
+          return pocket ? pocket.name : 'Kantong';
+        },
+
+        recentTx() {
+          return this.tx.slice(0, 3);
+        },
+
+        lastDepositLabel() {
+          if (!this.tx.length) return 'Belum ada';
+          return this.dateLabel(this.tx[0].at);
+        },
+
+        dateLabel(value) {
+          const date = new Date(value);
+          if (Number.isNaN(date.getTime())) return 'Tanggal tidak diketahui';
+          return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' }).format(date);
+        },
+
+        setAmount(value) {
+          const digits = String(value).replace(/\D/g, '').slice(0, 12);
+          this.form.amountRaw = digits;
+          this.form.amountDisplay = digits
+            ? new Intl.NumberFormat('id-ID').format(Number(digits))
+            : '';
+          this.errors.amount = '';
+        },
+
+        errorEntries() {
+          const entries = [];
+          if (this.errors.amount) entries.push({ field: 'tx-amount', message: this.errors.amount });
+          if (this.errors.note) entries.push({ field: 'tx-note', message: this.errors.note });
+          if (this.errors.pocketId) entries.push({ field: 'tx-pocket', message: this.errors.pocketId });
+          return entries;
+        },
+
+        validate() {
+          const next = { amount: '', note: '', pocketId: '' };
+          const amount = Number(this.form.amountRaw || 0);
+
+          if (!this.form.amountRaw || amount <= 0) {
+            next.amount = 'Masukkan jumlah lebih dari Rp 0.';
+          } else if (amount > 999999999999) {
+            next.amount = 'Jumlah melebihi batas Rp 999.999.999.999.';
+          }
+
+          if (this.form.note.length > 80) {
+            next.note = 'Keterangan maksimal 80 karakter.';
+          }
+
+          if (!this.pockets.some((pocket) => pocket.id === this.form.pocketId)) {
+            next.pocketId = 'Pilih kantong tujuan.';
+          }
+
+          this.errors = next;
+          return !next.amount && !next.note && !next.pocketId;
+        },
+
+        focusField(field) {
+          if (field === 'tx-amount') this.$refs.amountInput.focus();
+          else document.getElementById(field)?.focus();
+        },
+
+        trapFocus(event) {
+          const dialog = this.$refs.txDialog;
+          const focusables = Array.from(dialog.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )).filter((element) => element.offsetParent !== null);
+          if (!focusables.length) return;
+
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        },
+
+        openModal(pocketId) {
+          this.resetForm();
+          if (pocketId) this.form.pocketId = pocketId;
+          if (!this.$refs.txDialog.open) this.$refs.txDialog.showModal();
+          this.$nextTick(() => this.$refs.amountInput.focus());
+        },
+
+        closeModal() {
+          if (this.$refs.txDialog.open) this.$refs.txDialog.close();
+        },
+
+        onDialogClose() {
+          this.resetForm();
+        },
+
+        resetForm() {
+          this.form = { amountRaw: '', amountDisplay: '', note: '', pocketId: this.form.pocketId || 'darurat' };
+          this.errors = { amount: '', note: '', pocketId: '' };
+        },
+
+        submit() {
+          if (!this.validate()) {
+            this.$nextTick(() => this.$refs.errorSummary?.focus());
+            return;
+          }
+
+          const amount = Number(this.form.amountRaw);
+          const pocket = this.pockets.find((item) => item.id === this.form.pocketId);
+          if (!pocket) return;
+
+          pocket.balance += amount;
+          this.tx.unshift({
+            id: this.makeId(),
+            pocketId: pocket.id,
+            amount,
+            note: this.form.note.trim() || 'Setoran',
+            at: new Date().toISOString()
+          });
+          this.tx = this.tx.slice(0, 30);
+          this.persist();
+
+          const message = this.rupiah(amount) + ' ditambahkan ke ' + pocket.name + '.';
+          this.closeModal();
+          this.showToast(message);
+        },
+
+        makeId() {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+          }
+          return 'tx-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+        },
+
+        clearAll() {
+          const confirmed = window.confirm('Kosongkan semua saldo dan transaksi? Tindakan ini tidak bisa dibatalkan.');
+          if (!confirmed) return;
+
+          this.pockets.forEach((pocket) => { pocket.balance = 0; });
+          this.tx = [];
+          this.isSample = false;
+          this.persist();
+          this.showToast('Semua saldo dikosongkan. Anda mulai dari nol.');
+        },
+
+        showToast(message) {
+          this.toast = message;
+          window.clearTimeout(this.toastTimer);
+          this.toastTimer = window.setTimeout(() => { this.toast = ''; }, 4500);
+        },
+
+        hideToast() {
+          this.toast = '';
+          window.clearTimeout(this.toastTimer);
+        }
+      };
+    }
+
+    window.setTimeout(() => {
+      if (!window.Alpine) {
+        const bootError = document.getElementById('boot-error');
+        const loadingShell = document.getElementById('loading-shell');
+        if (loadingShell) loadingShell.style.display = 'none';
+        if (bootError) bootError.hidden = false;
+      }
+    }, 8000);
+  </script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</body>
+</html>
