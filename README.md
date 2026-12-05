@@ -2,6 +2,8 @@
 
 Dasbor tabungan pribadi satu halaman dengan tiga kantong: Dana Darurat, Liburan, dan Gadget. Dibuat dengan Tailwind CSS dan Alpine.js, tanpa server dan tanpa akun.
 
+Demo langsung: https://tabungan-elegan.netlify.app
+
 ## Fitur
 
 - Ringkasan total tabungan dengan progres terhadap target gabungan.
